@@ -1,4 +1,7 @@
-public interface IAzar
+namespace Bolillero.Biblioteca
 {
-    int Obtener(int max);
+    public interface IAzar
+    {
+        int SacarIndice(int cantidadBolillas);
+    }
 }

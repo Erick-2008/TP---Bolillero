@@ -1,65 +1,57 @@
-public class Bolillero
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Bolillero.Biblioteca
 {
-    private List<int> _bolillasAdentro;
-    private List<int> _bolillasAfuera;
-    private IAzar _azar;
-
-    public Bolillero(int cantidad, IAzar azar)
+    public class Bolillero
     {
-        _bolillasAdentro = new List<int>();
-        _bolillasAfuera = new List<int>();
-        _azar = azar;
+        public List<int> Adentro { get; set; } = new List<int>();
+        public List<int> Afuera { get; set; } = new List<int>();
+        public IAzar Azar { get; set; }
 
-        for (int i = 0; i < cantidad; i++)
+        public Bolillero(int cantidadBolillas, IAzar azar)
         {
-            _bolillasAdentro.Add(i);
-        }
-    }
-
-    public int SacarBolilla()
-    {
-        int index = _azar.Obtener(_bolillasAdentro.Count);
-        int bolilla = _bolillasAdentro[index];
-
-        _bolillasAdentro.RemoveAt(index);
-        _bolillasAfuera.Add(bolilla);
-
-        return bolilla;
-    }
-
-    public void ReingresarBolillas()
-    {
-        _bolillasAdentro.AddRange(_bolillasAfuera);
-        _bolillasAfuera.Clear();
-    }
-
-    public bool Jugar(List<int> jugada)
-    {
-        foreach (var numero in jugada)
-        {
-            int sacada = SacarBolilla();
-            if (sacada != numero)
-                return false;
-        }
-        return true;
-    }
-
-    public int JugarNVeces(List<int> jugada, int veces)
-    {
-        int ganadas = 0;
-
-        for (int i = 0; i < veces; i++)
-        {
-            if (Jugar(jugada))
-                ganadas++;
-
-            ReingresarBolillas();
+            for (int i = 0; i < cantidadBolillas; i++) Adentro.Add(i);
+            Azar = azar;
         }
 
-        return ganadas;
-    }
+        public int SacarBolilla()
+        {
+            int indice = Azar.SacarIndice(Adentro.Count);
+            int bolilla = Adentro[indice];
+            Adentro.RemoveAt(indice);
+            Afuera.Add(bolilla);
+            return bolilla;
+        }
 
-    // Métodos útiles para los tests unitarios
-    public int CantidadAdentro() => _bolillasAdentro.Count;
-    public int CantidadAfuera() => _bolillasAfuera.Count;
+        public void ReIngresar()
+        {
+            Adentro.AddRange(Afuera);
+            Afuera.Clear();
+        }
+
+        public bool Jugar(List<int> jugada)
+        {
+            foreach (int bolillaEsperada in jugada)
+            {
+                if (SacarBolilla() != bolillaEsperada)
+                {
+                    ReIngresar(); // Se restauran para la próxima jugada
+                    return false;
+                }
+            }
+            ReIngresar();
+            return true;
+        }
+
+        public int JugarNVeces(List<int> jugada, int cantidadVeces)
+        {
+            int victorias = 0;
+            for (int i = 0; i < cantidadVeces; i++)
+            {
+                if (Jugar(jugada)) victorias++;
+            }
+            return victorias;
+        }
+    }
 }
